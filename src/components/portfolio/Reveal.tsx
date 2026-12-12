@@ -33,10 +33,11 @@ export function useRevealPhase(ref: RefObject<HTMLElement | null>): RevealPhase 
 }
 
 const hiddenFrom = {
-  up: "translate-y-10 opacity-0",
-  left: "-translate-x-12 opacity-0",
-  right: "translate-x-12 opacity-0",
-  zoom: "scale-90 opacity-0",
+  up: "translate-y-14 opacity-0 blur-sm",
+  left: "-translate-x-16 opacity-0 blur-sm",
+  right: "translate-x-16 opacity-0 blur-sm",
+  zoom: "scale-90 opacity-0 blur-sm",
+  flip: "[transform:perspective(900px)_rotateX(-28deg)_translateY(3.5rem)] opacity-0 blur-sm",
 };
 
 /** Animates content in as it scrolls into view. */
@@ -60,7 +61,8 @@ export function Reveal({
       style={{ transitionDelay: phase === "shown" ? `${delay}ms` : "0ms" }}
       className={cn(
         phase !== "idle" &&
-          "transition-[opacity,transform] duration-800 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+          "origin-top transition-[opacity,transform,translate,scale,filter] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        phase === "hidden" && "will-change-[transform,opacity]",
         phase === "hidden" && hiddenFrom[from],
         className,
       )}
@@ -92,8 +94,8 @@ export function RevealWords({
               className={cn(
                 "inline-block",
                 phase !== "idle" &&
-                  "transition-transform duration-900 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-                phase === "hidden" && "translate-y-[115%] rotate-6",
+                  "transition-[transform,translate,rotate,opacity] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                phase === "hidden" && "translate-y-[115%] rotate-6 opacity-0",
                 wordClassName,
               )}
             >

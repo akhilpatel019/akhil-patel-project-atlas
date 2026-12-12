@@ -7,6 +7,7 @@ import { CountUp } from "@/components/portfolio/CountUp";
 import { Footer } from "@/components/portfolio/Footer";
 import { Loader } from "@/components/portfolio/Loader";
 import { Reveal, RevealWords, useRevealPhase } from "@/components/portfolio/Reveal";
+import { Parallax, ScrubText, useScaleIn } from "@/components/portfolio/ScrollFx";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
@@ -163,7 +164,16 @@ function Hero() {
       className="relative mx-auto max-w-[1400px] px-5 pt-28 pb-16 md:px-10 md:pt-36 md:pb-24"
     >
       <div className="flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
-        <span>{greeting} — I'm</span>
+        <p className="inline-flex items-center gap-3 rounded-full border border-primary/50 bg-primary/10 py-1.5 pr-5 pl-1.5 text-xs text-foreground sm:text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 font-semibold text-primary-foreground">
+            <span
+              aria-hidden
+              className="size-1.5 animate-pulse rounded-full bg-primary-foreground"
+            />
+            {greeting}
+          </span>
+          — I'm
+        </p>
         <span className="hidden sm:inline lg:hidden">Portfolio / 2026</span>
       </div>
 
@@ -263,7 +273,7 @@ function MarqueeRow({
 }) {
   const loop = [...items, ...items, ...items, ...items];
   return (
-    <div className="flex overflow-hidden">
+    <div className="flex">
       <div
         className={`flex w-max shrink-0 items-center group-hover:[animation-play-state:paused] ${
           reverse ? "animate-marquee-reverse" : "animate-marquee"
@@ -289,13 +299,32 @@ function MarqueeRow({
 }
 
 function Ticker() {
+  const section = useRef<HTMLElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+
+  // On top of their own drift, the two rows slide against each other with the scroll.
+  useScrollFrame(() => {
+    if (!section.current) return;
+    const rect = section.current.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const p = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+    if (top.current) top.current.style.transform = `translate3d(${-p * 260}px, 0, 0)`;
+    if (bottom.current) bottom.current.style.transform = `translate3d(${-(1 - p) * 260}px, 0, 0)`;
+  });
+
   return (
     <section
+      ref={section}
       aria-hidden
-      className="group -rotate-1 space-y-4 border-y border-line bg-surface py-8 [--outline-fill:var(--surface)]"
+      className="group -rotate-1 space-y-4 overflow-hidden border-y border-line bg-surface py-8 [--outline-fill:var(--surface)]"
     >
-      <MarqueeRow items={marqueeTop} />
-      <MarqueeRow items={marqueeBottom} reverse outlined />
+      <div ref={top} className="will-change-transform">
+        <MarqueeRow items={marqueeTop} />
+      </div>
+      <div ref={bottom} className="will-change-transform">
+        <MarqueeRow items={marqueeBottom} reverse outlined />
+      </div>
     </section>
   );
 }
@@ -347,28 +376,30 @@ function About() {
           <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
             {aboutParagraphs.map((paragraph, i) => (
               <p key={i} className={i === 0 ? "text-foreground" : undefined}>
-                {paragraph}
+                {i === 0 ? <ScrubText text={paragraph} /> : paragraph}
               </p>
             ))}
           </div>
           <p className="mt-8 font-serif text-4xl text-primary italic">— Akhil</p>
         </Reveal>
 
-        <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:col-span-7">
-          {principles.map((item, i) => (
-            <Reveal key={item.title} delay={i * 90} from="zoom" className="bg-background">
-              <article className="group h-full p-7 transition-colors hover:bg-primary hover:text-primary-foreground md:p-9">
-                <p className="font-mono text-xs tracking-widest text-primary transition-colors group-hover:text-primary-foreground">
-                  /{pad(i + 1)}
-                </p>
-                <h3 className="mt-8 font-display text-xl leading-snug font-bold">{item.title}</h3>
-                <p className="mt-3 text-muted-foreground transition-colors group-hover:text-primary-foreground">
-                  {item.text}
-                </p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
+        <Parallax speed={-0.06} className="lg:col-span-7">
+          <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+            {principles.map((item, i) => (
+              <Reveal key={item.title} delay={i * 110} from="zoom" className="bg-background">
+                <article className="group h-full p-7 transition-colors hover:bg-primary hover:text-primary-foreground md:p-9">
+                  <p className="font-mono text-xs tracking-widest text-primary transition-colors group-hover:text-primary-foreground">
+                    /{pad(i + 1)}
+                  </p>
+                  <h3 className="mt-8 font-display text-xl leading-snug font-bold">{item.title}</h3>
+                  <p className="mt-3 text-muted-foreground transition-colors group-hover:text-primary-foreground">
+                    {item.text}
+                  </p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </Parallax>
       </div>
 
       <Reveal className="mt-20">
@@ -394,14 +425,20 @@ function About() {
 }
 
 function Skills() {
+  const band = useRef<HTMLElement>(null);
+  useScaleIn(band);
   return (
-    <section id="skills" className="border-y border-line bg-surface">
+    <section
+      ref={band}
+      id="skills"
+      className="border-y border-line bg-surface will-change-transform"
+    >
       <div className={sectionClass}>
         <SectionHeading index={2} label="Skills" lead="Tools that" accent="ship" />
         <ul className="mt-14 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {skills.map((skill, i) => (
             <li key={skill.name} className="bg-surface">
-              <Reveal delay={(i % 4) * 60} className="h-full">
+              <Reveal delay={(i % 4) * 90} from="flip" className="h-full">
                 <div className="group flex h-full min-h-48 flex-col p-6 transition-colors hover:bg-foreground hover:text-background">
                   <div className="flex items-center justify-between font-mono text-xs tracking-widest uppercase">
                     <span className="text-muted-foreground transition-colors group-hover:text-background">
@@ -476,8 +513,10 @@ function Journey() {
 }
 
 function Work() {
+  const band = useRef<HTMLElement>(null);
+  useScaleIn(band);
   return (
-    <section id="work" className="border-y border-line bg-surface">
+    <section ref={band} id="work" className="border-y border-line bg-surface will-change-transform">
       <div className={sectionClass}>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading index={4} label="Work" lead="Selected" accent="work" />

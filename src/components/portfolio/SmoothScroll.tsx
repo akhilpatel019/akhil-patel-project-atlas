@@ -10,7 +10,9 @@ export function SmoothScroll() {
       if (cancelled) return;
       const lenis = new Lenis({
         autoRaf: true,
-        duration: 1.15,
+        lerp: 0.085,
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
         anchors: { offset: -72 },
       });
       destroy = () => lenis.destroy();
