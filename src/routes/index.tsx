@@ -1,11 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import portrait from "@/assets/akhil-portrait.webp.asset.json";
 import { CountUp } from "@/components/portfolio/CountUp";
-import { Reveal } from "@/components/portfolio/Reveal";
+import { Footer } from "@/components/portfolio/Footer";
+import { Loader } from "@/components/portfolio/Loader";
+import { Reveal, RevealWords, useRevealPhase } from "@/components/portfolio/Reveal";
+import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
+import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import { useScrollFrame } from "@/hooks/use-scroll-frame";
 import {
   aboutParagraphs,
   journey,
@@ -51,9 +56,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function Index() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
-      <div aria-hidden className="grain pointer-events-none fixed inset-0 z-50 opacity-[0.07] mix-blend-overlay" />
+      <Loader />
+      <SmoothScroll />
+      <ScrollProgress />
+      <div
+        aria-hidden
+        className="grain pointer-events-none fixed inset-0 z-50 opacity-[0.07] mix-blend-overlay"
+      />
       <Header />
-      <main>
+      {/* Sits above the footer and slides away to uncover it */}
+      <main className="relative z-10 rounded-b-[2.5rem] bg-background shadow-2xl">
         <Hero />
         <Ticker />
         <About />
@@ -121,7 +133,10 @@ function SpinningBadge() {
           <textPath href="#badge-circle">Available for new projects ✦ Open to freelance ✦</textPath>
         </text>
       </svg>
-      <ArrowUpRight className="absolute inset-0 m-auto size-9 text-primary-foreground md:size-11" aria-hidden />
+      <ArrowUpRight
+        className="absolute inset-0 m-auto size-9 text-primary-foreground md:size-11"
+        aria-hidden
+      />
       <span className="sr-only">Available for new projects</span>
     </div>
   );
@@ -129,8 +144,24 @@ function SpinningBadge() {
 
 function Hero() {
   const greeting = useGreeting();
+  const firstLine = useRef<HTMLSpanElement>(null);
+  const secondLine = useRef<HTMLSpanElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
+
+  // The two halves of the name drift apart and the photo floats up as the page scrolls.
+  useScrollFrame(() => {
+    const p = Math.min(1, window.scrollY / window.innerHeight);
+    if (firstLine.current) firstLine.current.style.transform = `translate3d(${-p * 14}%, 0, 0)`;
+    if (secondLine.current) secondLine.current.style.transform = `translate3d(${p * 14}%, 0, 0)`;
+    if (photo.current)
+      photo.current.style.transform = `translate3d(0, ${-p * 90}px, 0) rotate(${-p * 8}deg)`;
+  });
+
   return (
-    <section id="home" className="relative mx-auto max-w-[1400px] px-5 pt-28 pb-16 md:px-10 md:pt-36 md:pb-24">
+    <section
+      id="home"
+      className="relative mx-auto max-w-[1400px] px-5 pt-28 pb-16 md:px-10 md:pt-36 md:pb-24"
+    >
       <div className="flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
         <span>{greeting} — I'm</span>
         <span className="hidden sm:inline lg:hidden">Portfolio / 2026</span>
@@ -138,26 +169,44 @@ function Hero() {
 
       <div className="relative mt-6 md:mt-10">
         <h1 className="font-display leading-[0.86] font-extrabold tracking-tighter uppercase">
-          <span className="block text-[19vw] lg:text-[13.5rem]">Akhil</span>
-          <span className="text-outline block text-right text-[19vw] lg:text-[13.5rem]">
-            Patel<span className="text-outline-primary">.</span>
+          <span className="block overflow-y-clip pb-[0.06em]">
+            <span className="animate-rise block [animation-delay:1.9s]">
+              <span
+                ref={firstLine}
+                className="block text-[19vw] will-change-transform lg:text-[13.5rem]"
+              >
+                Akhil
+              </span>
+            </span>
+          </span>
+          <span className="block overflow-y-clip pb-[0.06em]">
+            <span className="animate-rise block [animation-delay:2.05s]">
+              <span
+                ref={secondLine}
+                className="text-outline block text-right text-[19vw] will-change-transform lg:text-[13.5rem]"
+              >
+                Patel<span className="text-outline-primary">.</span>
+              </span>
+            </span>
           </span>
         </h1>
 
         {/* Arched portrait tucked between the two lines of the name */}
         <div className="relative mx-auto mt-10 w-56 lg:absolute lg:-top-16 lg:right-0 lg:mx-0 lg:mt-0 lg:w-56 lg:rotate-3">
-          <div className="overflow-hidden rounded-t-full border border-line bg-surface">
-            <img
-              src={portrait.url}
-              alt="Portrait of Akhil Patel in a field of yellow flowers"
-              width={1000}
-              height={1000}
-              fetchPriority="high"
-              className="aspect-[4/5] w-full object-cover"
-            />
-          </div>
-          <div className="absolute -right-10 -bottom-10 md:-right-16 md:-bottom-14 lg:right-auto lg:-bottom-12 lg:-left-20">
-            <SpinningBadge />
+          <div ref={photo} className="will-change-transform">
+            <div className="overflow-hidden rounded-t-full border border-line bg-surface">
+              <img
+                src={portrait.url}
+                alt="Portrait of Akhil Patel in a field of yellow flowers"
+                width={1000}
+                height={1000}
+                fetchPriority="high"
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
+            <div className="absolute -right-10 -bottom-10 md:-right-16 md:-bottom-14 lg:right-auto lg:-bottom-12 lg:-left-20">
+              <SpinningBadge />
+            </div>
           </div>
         </div>
       </div>
@@ -186,7 +235,9 @@ function Hero() {
           </div>
         </div>
         <div className="md:col-span-3">
-          <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Experience at</p>
+          <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+            Experience at
+          </p>
           <ul className="mt-4 space-y-2 font-display text-sm font-medium">
             {profile.companies.map((company) => (
               <li key={company} className="flex items-center gap-3">
@@ -201,7 +252,15 @@ function Hero() {
   );
 }
 
-function MarqueeRow({ items, reverse, outlined }: { items: string[]; reverse?: boolean; outlined?: boolean }) {
+function MarqueeRow({
+  items,
+  reverse,
+  outlined,
+}: {
+  items: string[];
+  reverse?: boolean;
+  outlined?: boolean;
+}) {
   const loop = [...items, ...items, ...items, ...items];
   return (
     <div className="flex overflow-hidden">
@@ -231,7 +290,10 @@ function MarqueeRow({ items, reverse, outlined }: { items: string[]; reverse?: b
 
 function Ticker() {
   return (
-    <section aria-hidden className="group -rotate-1 space-y-4 border-y border-line bg-surface py-8 [--outline-fill:var(--surface)]">
+    <section
+      aria-hidden
+      className="group -rotate-1 space-y-4 border-y border-line bg-surface py-8 [--outline-fill:var(--surface)]"
+    >
       <MarqueeRow items={marqueeTop} />
       <MarqueeRow items={marqueeBottom} reverse outlined />
     </section>
@@ -249,19 +311,27 @@ function SectionHeading({
   lead: string;
   accent: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const phase = useRevealPhase(ref);
+  const leadWords = lead.split(" ").length;
   return (
-    <Reveal>
+    <div ref={ref}>
       <div className="flex items-center gap-4 font-mono text-xs tracking-widest text-muted-foreground uppercase">
         <span className="text-primary">{pad(index)}</span>
-        <span className="h-px w-12 bg-line" />
+        <span
+          className={`h-px w-12 origin-left bg-line ${phase !== "idle" ? "transition-transform duration-700" : ""} ${
+            phase === "hidden" ? "scale-x-0" : ""
+          }`}
+        />
         <span>{label}</span>
       </div>
       <h2 className="mt-6 font-display text-4xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-7xl">
-        {lead}{" "}
-        <span className="font-serif text-[1.18em] font-normal tracking-normal text-primary italic">{accent}</span>
-        <span className="text-primary">.</span>
+        <RevealWords text={lead} phase={phase} />
+        <span className="font-serif text-[1.18em] font-normal tracking-normal text-primary italic">
+          <RevealWords text={`${accent}.`} phase={phase} startAt={leadWords} />
+        </span>
       </h2>
-    </Reveal>
+    </div>
   );
 }
 
@@ -286,7 +356,7 @@ function About() {
 
         <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:col-span-7">
           {principles.map((item, i) => (
-            <Reveal key={item.title} delay={i * 80} className="bg-background">
+            <Reveal key={item.title} delay={i * 90} from="zoom" className="bg-background">
               <article className="group h-full p-7 transition-colors hover:bg-primary hover:text-primary-foreground md:p-9">
                 <p className="font-mono text-xs tracking-widest text-primary transition-colors group-hover:text-primary-foreground">
                   /{pad(i + 1)}
@@ -304,8 +374,13 @@ function About() {
       <Reveal className="mt-20">
         <dl className="grid grid-cols-2 gap-y-10 border-y border-line py-10 lg:grid-cols-4">
           {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse gap-2 lg:border-l lg:border-line lg:pl-8 lg:first:border-l-0 lg:first:pl-0">
-              <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{stat.label}</dt>
+            <div
+              key={stat.label}
+              className="flex flex-col-reverse gap-2 lg:border-l lg:border-line lg:pl-8 lg:first:border-l-0 lg:first:pl-0"
+            >
+              <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+                {stat.label}
+              </dt>
               <dd className="font-display text-5xl font-extrabold tracking-tighter tabular-nums md:text-7xl">
                 <CountUp value={stat.value} decimals={stat.decimals} />
                 <span className="text-primary">{stat.suffix}</span>
@@ -351,16 +426,32 @@ function Skills() {
 }
 
 function Journey() {
+  const list = useRef<HTMLOListElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
+
+  // A line draws itself down the timeline as the visitor reads through it.
+  useScrollFrame(() => {
+    if (!list.current || !line.current) return;
+    const rect = list.current.getBoundingClientRect();
+    const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - rect.top) / rect.height));
+    line.current.style.transform = `scaleY(${progress})`;
+  });
+
   return (
     <section id="journey" className={sectionClass}>
       <SectionHeading index={3} label="Journey" lead="The road" accent="so far" />
-      <ol className="mt-14 border-t border-line">
+      <ol ref={list} className="relative mt-14 border-t border-line md:pl-10">
+        <span aria-hidden className="absolute top-0 bottom-0 left-0 hidden w-px bg-line md:block">
+          <span ref={line} className="block h-full w-[3px] -translate-x-px origin-top bg-primary" />
+        </span>
         {journey.map((step) => (
           <li key={step.title} className="border-b border-line">
             <Reveal>
               <div className="grid gap-4 py-9 md:grid-cols-12 md:gap-8 md:py-12">
                 <div className="md:col-span-3">
-                  <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{step.period}</p>
+                  <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+                    {step.period}
+                  </p>
                   {step.current && (
                     <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1 font-mono text-[11px] font-medium tracking-widest text-primary-foreground uppercase">
                       <span className="size-1.5 animate-pulse rounded-full bg-primary-foreground" />
@@ -369,7 +460,9 @@ function Journey() {
                   )}
                 </div>
                 <div className="md:col-span-5">
-                  <h3 className="font-display text-2xl leading-tight font-bold md:text-3xl">{step.title}</h3>
+                  <h3 className="font-display text-2xl leading-tight font-bold md:text-3xl">
+                    {step.title}
+                  </h3>
                   <p className="mt-2 font-serif text-2xl text-primary italic">{step.place}</p>
                 </div>
                 <p className="leading-relaxed text-muted-foreground md:col-span-4">{step.text}</p>
@@ -388,13 +481,15 @@ function Work() {
       <div className={sectionClass}>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading index={4} label="Work" lead="Selected" accent="work" />
-          <p className="max-w-xs text-muted-foreground">Client projects designed &amp; developed end-to-end.</p>
+          <p className="max-w-xs text-muted-foreground">
+            Client projects designed &amp; developed end-to-end.
+          </p>
         </div>
 
         <ul className="mt-14 border-t border-line">
           {projects.map((project, i) => (
             <li key={project.url} className="border-b border-line">
-              <Reveal>
+              <Reveal from={i % 2 === 0 ? "left" : "right"}>
                 <a
                   href={project.url}
                   target="_blank"
@@ -455,7 +550,12 @@ function Contact() {
   ];
   return (
     <section id="contact" className={sectionClass}>
-      <SectionHeading index={5} label="Contact" lead="Let's build something" accent="worth shipping" />
+      <SectionHeading
+        index={5}
+        label="Contact"
+        lead="Let's build something"
+        accent="worth shipping"
+      />
       <Reveal>
         <p className="mt-8 max-w-xl text-lg text-muted-foreground">
           Have a project in mind, or just want to say hi? My inbox is always open.
@@ -475,7 +575,9 @@ function Contact() {
         <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {details.map((item) => (
             <div key={item.label}>
-              <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{item.label}</dt>
+              <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+                {item.label}
+              </dt>
               <dd className="mt-2">
                 <a
                   href={item.href}
@@ -489,24 +591,13 @@ function Contact() {
             </div>
           ))}
           <div>
-            <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Open for</dt>
+            <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+              Open for
+            </dt>
             <dd className="mt-2 font-display text-lg font-medium">{profile.openFor}</dd>
           </div>
         </dl>
       </Reveal>
     </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-8 font-mono text-xs tracking-widest text-muted-foreground uppercase md:px-10">
-        <span>© 2026 {profile.name}</span>
-        <a href="#home" className="hover:text-primary">
-          Back to top ↑
-        </a>
-      </div>
-    </footer>
   );
 }

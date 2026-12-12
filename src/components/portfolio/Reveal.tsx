@@ -1,20 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
-type Phase = "idle" | "hidden" | "shown";
+export type RevealPhase = "idle" | "hidden" | "shown";
 
-/** Fades content up as it scrolls into view. Content already on screen is never hidden. */
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
+/**
+ * Tracks whether an element has scrolled into view. Content already on screen
+ * (and everything without JavaScript or with reduced motion) stays "idle" and is never hidden.
+ */
+export function useRevealPhase(ref: RefObject<HTMLElement | null>): RevealPhase {
+  const [phase, setPhase] = useState<RevealPhase>("idle");
 
   useEffect(() => {
     const el = ref.current;
@@ -33,19 +27,81 @@ export function Reveal({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [ref]);
+
+  return phase;
+}
+
+const hiddenFrom = {
+  up: "translate-y-10 opacity-0",
+  left: "-translate-x-12 opacity-0",
+  right: "translate-x-12 opacity-0",
+  zoom: "scale-90 opacity-0",
+};
+
+/** Animates content in as it scrolls into view. */
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  from = "up",
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  from?: keyof typeof hiddenFrom;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const phase = useRevealPhase(ref);
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: phase === "shown" ? `${delay}ms` : "0ms" }}
       className={cn(
-        phase !== "idle" && "transition-[opacity,transform] duration-700 ease-out",
-        phase === "hidden" && "translate-y-8 opacity-0",
+        phase !== "idle" &&
+          "transition-[opacity,transform] duration-800 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+        phase === "hidden" && hiddenFrom[from],
         className,
       )}
     >
       {children}
     </div>
+  );
+}
+
+/** Splits a line into words that slide up from behind a mask, one after another. */
+export function RevealWords({
+  text,
+  phase,
+  startAt = 0,
+  wordClassName,
+}: {
+  text: string;
+  phase: RevealPhase;
+  startAt?: number;
+  wordClassName?: string;
+}) {
+  return (
+    <>
+      {text.split(" ").map((word, i) => (
+        <Fragment key={i}>
+          <span className="-mx-[0.08em] -mb-[0.16em] inline-block overflow-hidden px-[0.08em] pb-[0.16em] align-bottom">
+            <span
+              style={{ transitionDelay: phase === "shown" ? `${(startAt + i) * 90}ms` : "0ms" }}
+              className={cn(
+                "inline-block",
+                phase !== "idle" &&
+                  "transition-transform duration-900 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                phase === "hidden" && "translate-y-[115%] rotate-6",
+                wordClassName,
+              )}
+            >
+              {word}
+            </span>
+          </span>{" "}
+        </Fragment>
+      ))}
+    </>
   );
 }

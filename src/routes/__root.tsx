@@ -118,6 +118,10 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         {/* Applies the visitor's saved look before the first paint, so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Without JavaScript the opening loader could never finish, so hide it and its timed entrance. */}
+        <noscript>
+          <style>{`.app-loader{display:none}.animate-rise{animation:none}`}</style>
+        </noscript>
       </head>
       <body>
         {children}
