@@ -1,23 +1,512 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+
+import portrait from "@/assets/akhil-portrait.webp.asset.json";
+import { CountUp } from "@/components/portfolio/CountUp";
+import { Reveal } from "@/components/portfolio/Reveal";
+import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import {
+  aboutParagraphs,
+  journey,
+  marqueeBottom,
+  marqueeTop,
+  principles,
+  profile,
+  projects,
+  skills,
+  stats,
+} from "@/data/portfolio";
+
+const title = "Akhil Patel — Frontend, WordPress & Shopify Developer";
+const description =
+  "Portfolio of Akhil Patel, a frontend developer building fast WordPress sites, Shopify storefronts and hand-written frontends for real businesses.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const nav = [
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Journey", href: "#journey" },
+  { label: "Work", href: "#work" },
+  { label: "Contact", href: "#contact" },
+];
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
+      <div aria-hidden className="grain pointer-events-none fixed inset-0 z-50 opacity-[0.07] mix-blend-overlay" />
+      <Header />
+      <main>
+        <Hero />
+        <Ticker />
+        <About />
+        <Skills />
+        <Journey />
+        <Work />
+        <Contact />
+      </main>
+      <Footer />
     </div>
+  );
+}
+
+function Header() {
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 md:px-10">
+        <a href="#home" className="font-display text-sm font-bold tracking-tight">
+          AKHIL<span className="text-primary">.</span>
+        </a>
+        <nav aria-label="Sections" className="hidden items-center gap-8 md:flex">
+          {nav.map((item, i) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="group font-mono text-xs tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground"
+            >
+              <span className="mr-1.5 text-primary">{pad(i + 1)}</span>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <a
+            href={`mailto:${profile.email}`}
+            className="inline-flex h-10 items-center rounded-full bg-primary px-5 font-mono text-xs font-medium tracking-wider text-primary-foreground uppercase transition-transform hover:-translate-y-0.5"
+          >
+            Hire me
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function useGreeting() {
+  const [greeting, setGreeting] = useState("Hello");
+  useEffect(() => {
+    const hour = new Date().getHours();
+    setGreeting(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
+  }, []);
+  return greeting;
+}
+
+function SpinningBadge() {
+  return (
+    <div className="relative size-28 md:size-36">
+      <svg viewBox="0 0 200 200" className="animate-spin-slow size-full" aria-hidden>
+        <defs>
+          <path id="badge-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+        </defs>
+        <circle cx="100" cy="100" r="99" className="fill-primary" />
+        <text className="fill-primary-foreground font-mono text-[17px] font-medium tracking-[0.22em] uppercase">
+          <textPath href="#badge-circle">Available for new projects ✦ Open to freelance ✦</textPath>
+        </text>
+      </svg>
+      <ArrowUpRight className="absolute inset-0 m-auto size-9 text-primary-foreground md:size-11" aria-hidden />
+      <span className="sr-only">Available for new projects</span>
+    </div>
+  );
+}
+
+function Hero() {
+  const greeting = useGreeting();
+  return (
+    <section id="home" className="relative mx-auto max-w-[1400px] px-5 pt-28 pb-16 md:px-10 md:pt-36 md:pb-24">
+      <div className="flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
+        <span>{greeting} — I'm</span>
+        <span className="hidden sm:inline lg:hidden">Portfolio / 2026</span>
+      </div>
+
+      <div className="relative mt-6 md:mt-10">
+        <h1 className="font-display leading-[0.86] font-extrabold tracking-tighter uppercase">
+          <span className="block text-[19vw] lg:text-[13.5rem]">Akhil</span>
+          <span className="text-outline block text-right text-[19vw] lg:text-[13.5rem]">
+            Patel<span className="text-outline-primary">.</span>
+          </span>
+        </h1>
+
+        {/* Arched portrait tucked between the two lines of the name */}
+        <div className="relative mx-auto mt-10 w-56 lg:absolute lg:-top-16 lg:right-0 lg:mx-0 lg:mt-0 lg:w-56 lg:rotate-3">
+          <div className="overflow-hidden rounded-t-full border border-line bg-surface">
+            <img
+              src={portrait.url}
+              alt="Portrait of Akhil Patel in a field of yellow flowers"
+              width={1000}
+              height={1000}
+              fetchPriority="high"
+              className="aspect-[4/5] w-full object-cover"
+            />
+          </div>
+          <div className="absolute -right-10 -bottom-10 md:-right-16 md:-bottom-14 lg:right-auto lg:-bottom-12 lg:-left-20">
+            <SpinningBadge />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-20 grid gap-10 border-t border-line pt-8 md:grid-cols-12 lg:mt-16">
+        <p className="font-serif text-3xl leading-tight italic md:col-span-4 md:text-4xl">
+          <span className="text-primary">&gt;</span> {profile.role}
+        </p>
+        <div className="md:col-span-5">
+          <p className="text-lg leading-relaxed text-muted-foreground">{profile.intro}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="#work"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              See the work
+              <ArrowDown className="size-4 transition-transform group-hover:translate-y-0.5" />
+            </a>
+            <a
+              href="#contact"
+              className="group inline-flex h-12 items-center gap-2 rounded-full border border-line px-6 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+            >
+              Get in touch
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          </div>
+        </div>
+        <div className="md:col-span-3">
+          <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Experience at</p>
+          <ul className="mt-4 space-y-2 font-display text-sm font-medium">
+            {profile.companies.map((company) => (
+              <li key={company} className="flex items-center gap-3">
+                <span className="size-1.5 rounded-full bg-primary" />
+                {company}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MarqueeRow({ items, reverse, outlined }: { items: string[]; reverse?: boolean; outlined?: boolean }) {
+  const loop = [...items, ...items, ...items, ...items];
+  return (
+    <div className="flex overflow-hidden">
+      <div
+        className={`flex w-max shrink-0 items-center group-hover:[animation-play-state:paused] ${
+          reverse ? "animate-marquee-reverse" : "animate-marquee"
+        }`}
+      >
+        {loop.map((item, i) => (
+          <span key={i} className="flex items-center">
+            <span
+              className={
+                outlined
+                  ? "text-outline font-display text-4xl font-extrabold uppercase md:text-6xl"
+                  : "font-display text-4xl font-extrabold uppercase md:text-6xl"
+              }
+            >
+              {item}
+            </span>
+            <span className="mx-6 text-2xl text-primary md:mx-10">✦</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Ticker() {
+  return (
+    <section aria-hidden className="group -rotate-1 space-y-4 border-y border-line bg-surface py-8 [--outline-fill:var(--surface)]">
+      <MarqueeRow items={marqueeTop} />
+      <MarqueeRow items={marqueeBottom} reverse outlined />
+    </section>
+  );
+}
+
+function SectionHeading({
+  index,
+  label,
+  lead,
+  accent,
+}: {
+  index: number;
+  label: string;
+  lead: string;
+  accent: string;
+}) {
+  return (
+    <Reveal>
+      <div className="flex items-center gap-4 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+        <span className="text-primary">{pad(index)}</span>
+        <span className="h-px w-12 bg-line" />
+        <span>{label}</span>
+      </div>
+      <h2 className="mt-6 font-display text-4xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-7xl">
+        {lead}{" "}
+        <span className="font-serif text-[1.18em] font-normal tracking-normal text-primary italic">{accent}</span>
+        <span className="text-primary">.</span>
+      </h2>
+    </Reveal>
+  );
+}
+
+const sectionClass = "mx-auto max-w-[1400px] px-5 py-24 md:px-10 md:py-36";
+
+function About() {
+  return (
+    <section id="about" className={sectionClass}>
+      <SectionHeading index={1} label="About" lead="Code with" accent="intent" />
+
+      <div className="mt-14 grid gap-12 lg:grid-cols-12">
+        <Reveal className="lg:col-span-5">
+          <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
+            {aboutParagraphs.map((paragraph, i) => (
+              <p key={i} className={i === 0 ? "text-foreground" : undefined}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
+          <p className="mt-8 font-serif text-4xl text-primary italic">— Akhil</p>
+        </Reveal>
+
+        <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:col-span-7">
+          {principles.map((item, i) => (
+            <Reveal key={item.title} delay={i * 80} className="bg-background">
+              <article className="group h-full p-7 transition-colors hover:bg-primary hover:text-primary-foreground md:p-9">
+                <p className="font-mono text-xs tracking-widest text-primary transition-colors group-hover:text-primary-foreground">
+                  /{pad(i + 1)}
+                </p>
+                <h3 className="mt-8 font-display text-xl leading-snug font-bold">{item.title}</h3>
+                <p className="mt-3 text-muted-foreground transition-colors group-hover:text-primary-foreground">
+                  {item.text}
+                </p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      <Reveal className="mt-20">
+        <dl className="grid grid-cols-2 gap-y-10 border-y border-line py-10 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col-reverse gap-2 lg:border-l lg:border-line lg:pl-8 lg:first:border-l-0 lg:first:pl-0">
+              <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{stat.label}</dt>
+              <dd className="font-display text-5xl font-extrabold tracking-tighter tabular-nums md:text-7xl">
+                <CountUp value={stat.value} decimals={stat.decimals} />
+                <span className="text-primary">{stat.suffix}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
+    </section>
+  );
+}
+
+function Skills() {
+  return (
+    <section id="skills" className="border-y border-line bg-surface">
+      <div className={sectionClass}>
+        <SectionHeading index={2} label="Skills" lead="Tools that" accent="ship" />
+        <ul className="mt-14 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {skills.map((skill, i) => (
+            <li key={skill.name} className="bg-surface">
+              <Reveal delay={(i % 4) * 60} className="h-full">
+                <div className="group flex h-full min-h-48 flex-col p-6 transition-colors hover:bg-foreground hover:text-background">
+                  <div className="flex items-center justify-between font-mono text-xs tracking-widest uppercase">
+                    <span className="text-muted-foreground transition-colors group-hover:text-background">
+                      {pad(i + 1)}
+                    </span>
+                    <span className="rounded-full border border-line px-2.5 py-1 text-primary transition-colors group-hover:border-background group-hover:text-background">
+                      {skill.tag}
+                    </span>
+                  </div>
+                  <h3 className="mt-auto pt-10 font-display text-xl font-bold">{skill.name}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground transition-colors group-hover:text-background">
+                    {skill.text}
+                  </p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Journey() {
+  return (
+    <section id="journey" className={sectionClass}>
+      <SectionHeading index={3} label="Journey" lead="The road" accent="so far" />
+      <ol className="mt-14 border-t border-line">
+        {journey.map((step) => (
+          <li key={step.title} className="border-b border-line">
+            <Reveal>
+              <div className="grid gap-4 py-9 md:grid-cols-12 md:gap-8 md:py-12">
+                <div className="md:col-span-3">
+                  <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{step.period}</p>
+                  {step.current && (
+                    <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1 font-mono text-[11px] font-medium tracking-widest text-primary-foreground uppercase">
+                      <span className="size-1.5 animate-pulse rounded-full bg-primary-foreground" />
+                      Current
+                    </span>
+                  )}
+                </div>
+                <div className="md:col-span-5">
+                  <h3 className="font-display text-2xl leading-tight font-bold md:text-3xl">{step.title}</h3>
+                  <p className="mt-2 font-serif text-2xl text-primary italic">{step.place}</p>
+                </div>
+                <p className="leading-relaxed text-muted-foreground md:col-span-4">{step.text}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Work() {
+  return (
+    <section id="work" className="border-y border-line bg-surface">
+      <div className={sectionClass}>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading index={4} label="Work" lead="Selected" accent="work" />
+          <p className="max-w-xs text-muted-foreground">Client projects designed &amp; developed end-to-end.</p>
+        </div>
+
+        <ul className="mt-14 border-t border-line">
+          {projects.map((project, i) => (
+            <li key={project.url} className="border-b border-line">
+              <Reveal>
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 px-2 py-8 transition-[padding,background-color,color] duration-300 hover:bg-primary hover:px-6 hover:text-primary-foreground focus-visible:bg-primary focus-visible:px-6 focus-visible:text-primary-foreground focus-visible:outline-hidden md:grid-cols-[4rem_minmax(0,1.4fr)_minmax(0,1fr)_auto] md:py-10"
+                >
+                  <span className="hidden font-mono text-xs tracking-widest text-muted-foreground transition-colors group-hover:text-primary-foreground group-focus-visible:text-primary-foreground md:block">
+                    {pad(i + 1)}
+                  </span>
+                  <h3 className="min-w-0 font-display text-2xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                    {project.name}
+                  </h3>
+                  <span className="col-start-2 row-start-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line transition-transform duration-300 group-hover:rotate-45 group-hover:border-primary-foreground md:col-start-4 md:size-14">
+                    <ArrowUpRight className="size-5" />
+                  </span>
+                  <div className="col-span-2 min-w-0 md:col-span-1 md:col-start-3 md:row-start-1">
+                    <p className="text-muted-foreground transition-colors group-hover:text-primary-foreground group-focus-visible:text-primary-foreground">
+                      {project.text}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-line px-3 py-1 font-mono text-[11px] tracking-widest uppercase transition-colors group-hover:border-primary-foreground group-focus-visible:border-primary-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </a>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-10 text-muted-foreground">
+          More experiments on{" "}
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
+          >
+            GitHub ↗
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const details = [
+    { label: "Phone", value: profile.phone, href: profile.phoneHref, external: false },
+    { label: "GitHub", value: profile.githubHandle, href: profile.github, external: true },
+    { label: "Resume", value: "View CV", href: profile.resume, external: true },
+  ];
+  return (
+    <section id="contact" className={sectionClass}>
+      <SectionHeading index={5} label="Contact" lead="Let's build something" accent="worth shipping" />
+      <Reveal>
+        <p className="mt-8 max-w-xl text-lg text-muted-foreground">
+          Have a project in mind, or just want to say hi? My inbox is always open.
+        </p>
+        <a
+          href={`mailto:${profile.email}`}
+          className="group mt-12 flex items-center justify-between gap-4 border-y border-line py-8 transition-colors hover:border-primary hover:text-primary md:py-12"
+        >
+          <span className="min-w-0 font-display text-[5.2vw] font-bold tracking-tight break-all sm:text-3xl lg:text-5xl">
+            {profile.email}
+          </span>
+          <ArrowUpRight className="size-8 shrink-0 transition-transform group-hover:rotate-45 md:size-14" />
+        </a>
+      </Reveal>
+
+      <Reveal className="mt-10">
+        <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {details.map((item) => (
+            <div key={item.label}>
+              <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{item.label}</dt>
+              <dd className="mt-2">
+                <a
+                  href={item.href}
+                  {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  className="font-display text-lg font-medium underline-offset-4 hover:text-primary hover:underline"
+                >
+                  {item.value}
+                  {item.external && " ↗"}
+                </a>
+              </dd>
+            </div>
+          ))}
+          <div>
+            <dt className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Open for</dt>
+            <dd className="mt-2 font-display text-lg font-medium">{profile.openFor}</dd>
+          </div>
+        </dl>
+      </Reveal>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-8 font-mono text-xs tracking-widest text-muted-foreground uppercase md:px-10">
+        <span>© 2026 {profile.name}</span>
+        <a href="#home" className="hover:text-primary">
+          Back to top ↑
+        </a>
+      </div>
+    </footer>
   );
 }
