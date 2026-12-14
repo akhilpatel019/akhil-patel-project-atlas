@@ -96,7 +96,7 @@ export function MobileMenu({
         ✦
       </span>
 
-      <div className="relative flex min-h-full flex-col px-5 pt-[4.5rem] pb-6">
+      <div className="relative flex min-h-full flex-col px-5 pt-[4.5rem] pb-5">
         <nav aria-label="Mobile">
           <ul className="border-t border-current/25">
             {items.map((item, i) => (
@@ -105,7 +105,7 @@ export function MobileMenu({
                   href={item.href}
                   onClick={onClose}
                   style={rise(i).style}
-                  className={`group flex items-center justify-between gap-4 py-2.5 focus-visible:outline-hidden ${rise(i).className}`}
+                  className={`group flex items-center justify-between gap-4 py-2 focus-visible:outline-hidden ${rise(i).className}`}
                 >
                   <span className="flex min-w-0 items-start gap-3">
                     <span className="pt-1 font-mono text-[11px] tracking-widest opacity-70">
@@ -122,7 +122,7 @@ export function MobileMenu({
           </ul>
         </nav>
 
-        <div className="mt-auto overflow-hidden pt-6">
+        <div className="mt-auto shrink-0 overflow-hidden pt-5">
           <div {...rise(items.length)}>
             <a
               href={`mailto:${profile.email}`}
