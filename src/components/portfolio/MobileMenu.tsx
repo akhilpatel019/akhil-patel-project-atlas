@@ -83,18 +83,18 @@ export function MobileMenu({
       id="mobile-menu"
       inert={!open}
       data-lenis-prevent
-      className={`fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-primary text-primary-foreground transition-[clip-path,visibility] duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none md:hidden ${
+      className={`fixed inset-0 z-30 overflow-x-hidden overflow-y-auto overscroll-contain bg-primary text-primary-foreground transition-[clip-path,visibility] duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transition-none md:hidden ${
         open
           ? "visible [clip-path:circle(150%_at_2.5rem_2rem)]"
           : "invisible [clip-path:circle(0%_at_2.5rem_2rem)]"
       }`}
     >
-      <span
-        aria-hidden
-        className="animate-spin-slow pointer-events-none absolute -right-20 bottom-16 font-display text-[18rem] leading-none opacity-10"
-      >
-        ✦
-      </span>
+      {/* Clipping box: the spinning mark hangs off the edge and must not add scroll area. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="animate-spin-slow absolute -right-20 bottom-16 font-display text-[18rem] leading-none opacity-10">
+          ✦
+        </span>
+      </div>
 
       <div className="relative flex min-h-full flex-col px-5 pt-[4.5rem] pb-5">
         <nav aria-label="Mobile">
