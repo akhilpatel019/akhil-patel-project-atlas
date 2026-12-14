@@ -1,3 +1,14 @@
+/** Public address of the site; used for search-engine tags, the sitemap and link previews. */
+export const siteUrl = "https://akhil-patel-project-atlas.lovable.app";
+
+export const seo = {
+  title: "Akhil Patel — Frontend, WordPress & Shopify Developer",
+  description:
+    "Portfolio of Akhil Patel, a frontend developer building fast WordPress sites, Shopify storefronts and hand-written frontends for real businesses.",
+  shareImageAlt: "Akhil Patel standing in a field of wildflowers under a blue sky",
+  knowsAbout: ["Frontend development", "WordPress", "Shopify", "Elementor", "Divi", "Liquid", "JavaScript", "HTML", "CSS"],
+};
+
 export const profile = {
   name: "Akhil Patel",
   role: "Frontend Developer",

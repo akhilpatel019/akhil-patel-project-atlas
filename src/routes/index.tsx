@@ -11,6 +11,7 @@ import { Parallax, ScrubText, useScaleIn } from "@/components/portfolio/ScrollFx
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { ThemeToggle } from "@/components/portfolio/ThemeToggle";
+import shareAsset from "@/assets/akhil-share.jpg.asset.json";
 import { useScrollFrame } from "@/hooks/use-scroll-frame";
 import {
   aboutParagraphs,
@@ -20,26 +21,72 @@ import {
   principles,
   profile,
   projects,
+  seo,
+  siteUrl,
   skills,
   stats,
 } from "@/data/portfolio";
 
-const title = "Akhil Patel — Frontend, WordPress & Shopify Developer";
-const description =
-  "Portfolio of Akhil Patel, a frontend developer building fast WordPress sites, Shopify storefronts and hand-written frontends for real businesses.";
+const shareImage = `${siteUrl}${shareAsset.url}`;
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const personSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: `${siteUrl}/`,
+      name: `${profile.name} — Portfolio`,
+      inLanguage: "en",
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${siteUrl}/#page`,
+      url: `${siteUrl}/`,
+      name: seo.title,
+      description: seo.description,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: { "@id": `${siteUrl}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: profile.name,
+      jobTitle: profile.role,
+      description: profile.intro,
+      url: `${siteUrl}/`,
+      image: shareImage,
+      email: `mailto:${profile.email}`,
+      telephone: profile.phone,
+      sameAs: [profile.github],
+      worksFor: { "@type": "Organization", name: profile.companies[0] },
+      knowsAbout: seo.knowsAbout,
+    },
+  ],
+};
+
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
+      { title: seo.title },
+      { name: "description", content: seo.description },
+      { property: "og:title", content: seo.title },
+      { property: "og:description", content: seo.description },
+      { property: "og:type", content: "profile" },
+      { property: "og:url", content: `${siteUrl}/` },
+      { property: "og:image", content: shareImage },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: seo.shareImageAlt },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: seo.title },
+      { name: "twitter:description", content: seo.description },
+      { name: "twitter:image", content: shareImage },
+      { name: "twitter:image:alt", content: seo.shareImageAlt },
     ],
+    links: [{ rel: "canonical", href: `${siteUrl}/` }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(personSchema) }],
   }),
   component: Index,
 });
