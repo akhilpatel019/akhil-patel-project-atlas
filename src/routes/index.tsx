@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 
-import portrait from "@/assets/akhil-portrait.webp.asset.json";
 import { CountUp } from "@/components/portfolio/CountUp";
 import { Footer } from "@/components/portfolio/Footer";
 import { Loader } from "@/components/portfolio/Loader";
@@ -206,7 +205,7 @@ function Hero() {
           <div ref={photo} className="will-change-transform">
             <div className="overflow-hidden rounded-t-full border border-line bg-surface">
               <img
-                src={portrait.url}
+                src="/hero-port-img.webp"
                 alt="Portrait of Akhil Patel in a field of yellow flowers"
                 width={1000}
                 height={1000}
