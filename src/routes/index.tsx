@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { CountUp } from "@/components/portfolio/CountUp";
 import { Footer } from "@/components/portfolio/Footer";
 import { Loader } from "@/components/portfolio/Loader";
+import { MenuToggle, MobileMenu } from "@/components/portfolio/MobileMenu";
 import { Reveal, RevealWords, useRevealPhase } from "@/components/portfolio/Reveal";
 import { Parallax, ScrubText, useScaleIn } from "@/components/portfolio/ScrollFx";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
@@ -80,35 +81,54 @@ function Index() {
 }
 
 function Header() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 md:px-10">
-        <a href="#home" className="font-display text-sm font-bold tracking-tight">
-          AKHIL<span className="text-primary">.</span>
-        </a>
-        <nav aria-label="Sections" className="hidden items-center gap-8 md:flex">
-          {nav.map((item, i) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="group font-mono text-xs tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground"
-            >
-              <span className="mr-1.5 text-primary">{pad(i + 1)}</span>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 border-b transition-colors delay-300 duration-200 motion-reduce:delay-0 ${
+          open
+            ? "border-transparent bg-transparent text-primary-foreground"
+            : "border-line bg-background/80 backdrop-blur-md"
+        }`}
+      >
+        {/* Phones: menu button left, name centred, look switch right. Wider screens: name, links, actions. */}
+        <div className="mx-auto grid h-16 max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:flex md:justify-between md:px-10">
+          <div className="md:hidden">
+            <MenuToggle open={open} onToggle={() => setOpen((value) => !value)} />
+          </div>
           <a
-            href={`mailto:${profile.email}`}
-            className="inline-flex h-10 items-center rounded-full bg-primary px-5 font-mono text-xs font-medium tracking-wider text-primary-foreground uppercase transition-transform hover:-translate-y-0.5"
+            href="#home"
+            onClick={close}
+            className="justify-self-center font-display text-base font-bold tracking-tight md:text-sm"
           >
-            Hire me
+            AKHIL<span className={open ? undefined : "text-primary"}>.</span>
           </a>
+          <nav aria-label="Sections" className="hidden items-center gap-8 md:flex">
+            {nav.map((item, i) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="group font-mono text-xs tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground"
+              >
+                <span className="mr-1.5 text-primary">{pad(i + 1)}</span>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-3 justify-self-end">
+            <ThemeToggle />
+            <a
+              href={`mailto:${profile.email}`}
+              className="hidden h-10 items-center rounded-full bg-primary px-5 font-mono text-xs font-medium tracking-wider text-primary-foreground uppercase transition-transform hover:-translate-y-0.5 md:inline-flex"
+            >
+              Hire me
+            </a>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <MobileMenu open={open} onClose={close} items={nav} />
+    </>
   );
 }
 
